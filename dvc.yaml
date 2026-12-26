@@ -1,0 +1,71 @@
+# Hydra is invoked with its normal config composition; config files are explicit deps.
+stages:
+  validate:
+    cmd: python src/validate.py
+    deps:
+      - src/validate.py
+      - src/common.py
+      - conf/config.yaml
+      - data/raw/bbc-text.csv
+    outs:
+      - artifacts/validation_report.json
+
+  prepare:
+    cmd: python src/prepare.py
+    deps:
+      - src/prepare.py
+      - src/common.py
+      - conf/config.yaml
+      - data/raw/bbc-text.csv
+      - artifacts/validation_report.json
+    outs:
+      - data/processed/train.csv
+      - data/processed/test.csv
+      - data/processed/prepare_stats.json
+
+  features:
+    cmd: python src/features.py
+    deps:
+      - src/features.py
+      - src/common.py
+      - conf/config.yaml
+      - data/processed/train.csv
+      - data/processed/test.csv
+    outs:
+      - artifacts/features
+
+  train:
+    foreach: [logreg, naive_bayes]
+    do:
+      cmd: python src/train.py model=${item}
+      deps:
+        - src/train.py
+        - src/common.py
+        - conf/config.yaml
+        - conf/model/${item}.yaml
+        - artifacts/features
+        - data/raw/bbc-text.csv
+      outs:
+        - models/${item}
+        - artifacts/train/${item}
+
+  evaluate:
+    foreach: [logreg, naive_bayes]
+    do:
+      cmd: python src/evaluate.py model=${item}
+      deps:
+        - src/evaluate.py
+        - src/common.py
+        - conf/config.yaml
+        - conf/model/${item}.yaml
+        - artifacts/features/vectorizer.joblib
+        - models/${item}
+        - artifacts/train/${item}/predictions.csv
+      outs:
+        - artifacts/evaluation/${item}
+      metrics:
+        - artifacts/evaluation/${item}/metrics.json:
+            cache: false
+      plots:
+        - artifacts/evaluation/${item}/confusion_matrix.png
+        - artifacts/evaluation/${item}/top_terms.png

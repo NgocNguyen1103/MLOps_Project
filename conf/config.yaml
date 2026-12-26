@@ -1,0 +1,27 @@
+defaults:
+  - model: logreg
+  - _self_
+
+project:
+  name: bbc-document-classification
+  seed: 42
+paths:
+  raw_data: data/raw/bbc-text.csv
+  processed_dir: data/processed
+  artifacts_dir: artifacts
+  models_dir: models
+split:
+  test_size: 0.2
+  stratify: true
+preprocessing:
+  lowercase: true
+  remove_duplicates: true
+  min_text_length: 10
+tfidf:
+  max_features: 20000
+  ngram_range: [1, 2]
+  min_df: 1
+  max_df: 1.0
+mlflow:
+  experiment_name: bbc-document-classification
+  tracking_uri: ${oc.env:MLFLOW_TRACKING_URI,mlruns}

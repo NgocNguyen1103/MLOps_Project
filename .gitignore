@@ -1,0 +1,28 @@
+# Data and generated outputs
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+artifacts/*
+!artifacts/.gitkeep
+models/*
+!models/.gitkeep
+mlruns/
+mlartifacts/
+hydra_outputs/
+
+# DVC local configuration/cache
+.dvc/config.local
+.dvc/cache/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Editors/OS
+.vscode/
+.idea/
+.DS_Store

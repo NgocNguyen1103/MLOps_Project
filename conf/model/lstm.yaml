@@ -1,0 +1,8 @@
+# Reserved optional model configuration. TensorFlow is deliberately optional.
+name: lstm
+kind: lstm
+vocab_size: 20000
+embedding_dim: 128
+units: 128
+epochs: 8
+batch_size: 32

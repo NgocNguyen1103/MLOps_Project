@@ -61,8 +61,6 @@ stages:
         - artifacts/features/vectorizer.joblib
         - models/${item}
         - artifacts/train/${item}/predictions.csv
-      outs:
-        - artifacts/evaluation/${item}
       metrics:
         - artifacts/evaluation/${item}/metrics.json:
             cache: false

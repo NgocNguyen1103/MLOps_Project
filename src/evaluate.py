@@ -24,7 +24,13 @@ def main(cfg: DictConfig) -> None:
     estimator = joblib.load(Path(cfg.paths.models_dir) / cfg.model.name / "model.joblib")
     vectorizer = joblib.load(Path(cfg.paths.artifacts_dir) / "features" / "vectorizer.joblib")
     if hasattr(estimator, "coef_"):
-        terms = vectorizer.get_feature_names_out(); weights = estimator.coef_.max(axis=0)
+        weights = estimator.coef_.max(axis=0)
+    elif hasattr(estimator, "feature_log_prob_"):
+        weights = estimator.feature_log_prob_.max(axis=0)
+    else:
+        weights = None
+    if weights is not None:
+        terms = vectorizer.get_feature_names_out()
         top = weights.argsort()[-20:]; plt.figure(figsize=(10, 5)); plt.barh(terms[top], weights[top]); plt.tight_layout(); plt.savefig(out / "top_terms.png", dpi=150); plt.close()
     save_resolved_config(cfg, out, "evaluate_config.yaml")
     try:

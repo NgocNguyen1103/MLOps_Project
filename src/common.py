@@ -22,6 +22,28 @@ def save_resolved_config(cfg: Any, directory: str | Path, name: str) -> None:
     Path(directory, name).write_text(OmegaConf.to_yaml(cfg, resolve=True), encoding="utf-8")
 
 
+def save_training_plots(actual: Any, predicted: Any, texts: Any, directory: str | Path, cfg: Any) -> None:
+    """Save a test confusion matrix and a word cloud of training text."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    import seaborn as sns
+    from sklearn.metrics import confusion_matrix
+    from wordcloud import WordCloud
+
+    directory = Path(directory)
+    ensure_dirs(directory)
+    labels = sorted(set(actual) | set(predicted))
+    plt.figure(figsize=(7, 6))
+    sns.heatmap(confusion_matrix(actual, predicted, labels=labels), annot=True, fmt="d", cmap="Blues", xticklabels=labels, yticklabels=labels)
+    plt.xlabel("Predicted"); plt.ylabel("Actual"); plt.tight_layout()
+    plt.savefig(directory / "confusion_matrix.png", dpi=150); plt.close()
+    cloud = WordCloud(width=cfg.plots.wordcloud_width, height=cfg.plots.wordcloud_height,
+                      max_words=cfg.plots.wordcloud_max_words, random_state=cfg.project.seed,
+                      background_color="white").generate(" ".join(map(str, texts)))
+    cloud.to_file(str(directory / "wordcloud.png"))
+
+
 def configure_mlflow(cfg: Any) -> str:
     """Use local tracking if a configured HTTP tracking server is unreachable."""
     import mlflow

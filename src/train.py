@@ -8,7 +8,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.naive_bayes import MultinomialNB
 from sklearn.metrics import accuracy_score, f1_score
 from omegaconf import DictConfig, OmegaConf
-from common import configure_mlflow, data_hash, ensure_dirs, git_commit, save_resolved_config, write_json
+from common import configure_mlflow, data_hash, ensure_dirs, git_commit, save_resolved_config, save_training_plots, write_json
 
 @hydra.main(version_base="1.3", config_path="../conf", config_name="config")
 def main(cfg: DictConfig) -> None:
@@ -33,6 +33,8 @@ def main(cfg: DictConfig) -> None:
         pd.DataFrame({"actual": y_test, "predicted": predicted}).to_csv(artifact_dir / "predictions.csv", index=False)
         write_json(artifact_dir / "train_metrics.json", scores)
         save_resolved_config(cfg, artifact_dir, "train_config.yaml")
+        train_text = pd.read_csv(Path(cfg.paths.processed_dir) / "train.csv").text
+        save_training_plots(y_test, predicted, train_text, artifact_dir, cfg)
         mlflow.log_artifacts(str(artifact_dir)); mlflow.log_artifact(str(model_dir / "model.joblib"), "model")
     print(scores)
 

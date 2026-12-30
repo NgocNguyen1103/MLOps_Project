@@ -5,16 +5,16 @@ stages:
     deps:
     - path: conf/config.yaml
       hash: md5
-      md5: 62f7eba7c6f4607341926c269b00518e
-      size: 603
+      md5: 833357a6924326673291a71520254b16
+      size: 685
     - path: data/raw/bbc-text.csv
       hash: md5
       md5: ebef0b9ab8d41ef44a02487cb5d82418
       size: 4832193
     - path: src/common.py
       hash: md5
-      md5: 47c63460d49b183880e02eef4f60c7b2
-      size: 2544
+      md5: eae660eccc4a3ac4f24cf69213f8ce16
+      size: 3670
     - path: src/validate.py
       hash: md5
       md5: bb94aa0360a42d92b0a22045a1cc5306
@@ -33,16 +33,16 @@ stages:
       size: 52
     - path: conf/config.yaml
       hash: md5
-      md5: 62f7eba7c6f4607341926c269b00518e
-      size: 603
+      md5: 833357a6924326673291a71520254b16
+      size: 685
     - path: data/raw/bbc-text.csv
       hash: md5
       md5: ebef0b9ab8d41ef44a02487cb5d82418
       size: 4832193
     - path: src/common.py
       hash: md5
-      md5: 47c63460d49b183880e02eef4f60c7b2
-      size: 2544
+      md5: eae660eccc4a3ac4f24cf69213f8ce16
+      size: 3670
     - path: src/prepare.py
       hash: md5
       md5: 42486f0178cd5da1df91c560df55c183
@@ -65,8 +65,8 @@ stages:
     deps:
     - path: conf/config.yaml
       hash: md5
-      md5: 62f7eba7c6f4607341926c269b00518e
-      size: 603
+      md5: 833357a6924326673291a71520254b16
+      size: 685
     - path: data/processed/test.csv
       hash: md5
       md5: dcd3b06ee88f0b6e6d2a4c5daa17fb8f
@@ -77,8 +77,8 @@ stages:
       size: 3899024
     - path: src/common.py
       hash: md5
-      md5: 47c63460d49b183880e02eef4f60c7b2
-      size: 2544
+      md5: eae660eccc4a3ac4f24cf69213f8ce16
+      size: 3670
     - path: src/features.py
       hash: md5
       md5: d833ce0017d912b5812ffad0f80832af
@@ -86,43 +86,47 @@ stages:
     outs:
     - path: artifacts/features
       hash: md5
-      md5: d9fed6994c4206aaaa6e716b7f5633c6.dir
-      size: 5645370
+      md5: 8fd5e01a6ad29993c8008749e6e3555a.dir
+      size: 5645440
       nfiles: 7
   train@logreg:
     cmd: python src/train.py model=logreg
     deps:
     - path: artifacts/features
       hash: md5
-      md5: d9fed6994c4206aaaa6e716b7f5633c6.dir
-      size: 5645370
+      md5: 8fd5e01a6ad29993c8008749e6e3555a.dir
+      size: 5645440
       nfiles: 7
     - path: conf/config.yaml
       hash: md5
-      md5: 62f7eba7c6f4607341926c269b00518e
-      size: 603
+      md5: 833357a6924326673291a71520254b16
+      size: 685
     - path: conf/model/logreg.yaml
       hash: md5
       md5: 9c52094d1fc7febea97f8f3689f2c6d7
       size: 80
+    - path: data/processed/train.csv
+      hash: md5
+      md5: 074f7c52e6863e8052e0d7ac6f0a9354
+      size: 3899024
     - path: data/raw/bbc-text.csv
       hash: md5
       md5: ebef0b9ab8d41ef44a02487cb5d82418
       size: 4832193
     - path: src/common.py
       hash: md5
-      md5: 47c63460d49b183880e02eef4f60c7b2
-      size: 2544
+      md5: eae660eccc4a3ac4f24cf69213f8ce16
+      size: 3670
     - path: src/train.py
       hash: md5
-      md5: 32d541bb794e1418050dda641177cdfe
-      size: 2654
+      md5: 664a02fa7f4da688a07abdc3dc44a97d
+      size: 2836
     outs:
     - path: artifacts/train/logreg
       hash: md5
-      md5: f8529b6d8b42656ffa819eac87d29bc3.dir
-      size: 7989
-      nfiles: 3
+      md5: b5fa97b8cbb0ae25e8a8dcc80f6203f1.dir
+      size: 301436
+      nfiles: 5
     - path: models/logreg
       hash: md5
       md5: 916464cb527ebc62402b08ca3e46593a.dir
@@ -133,35 +137,39 @@ stages:
     deps:
     - path: artifacts/features
       hash: md5
-      md5: d9fed6994c4206aaaa6e716b7f5633c6.dir
-      size: 5645370
+      md5: 8fd5e01a6ad29993c8008749e6e3555a.dir
+      size: 5645440
       nfiles: 7
     - path: conf/config.yaml
       hash: md5
-      md5: 62f7eba7c6f4607341926c269b00518e
-      size: 603
+      md5: 833357a6924326673291a71520254b16
+      size: 685
     - path: conf/model/naive_bayes.yaml
       hash: md5
       md5: ddd80c64d67776857ce75c29981b9ea9
       size: 66
+    - path: data/processed/train.csv
+      hash: md5
+      md5: 074f7c52e6863e8052e0d7ac6f0a9354
+      size: 3899024
     - path: data/raw/bbc-text.csv
       hash: md5
       md5: ebef0b9ab8d41ef44a02487cb5d82418
       size: 4832193
     - path: src/common.py
       hash: md5
-      md5: 47c63460d49b183880e02eef4f60c7b2
-      size: 2544
+      md5: eae660eccc4a3ac4f24cf69213f8ce16
+      size: 3670
     - path: src/train.py
       hash: md5
-      md5: 32d541bb794e1418050dda641177cdfe
-      size: 2654
+      md5: 664a02fa7f4da688a07abdc3dc44a97d
+      size: 2836
     outs:
     - path: artifacts/train/naive_bayes
       hash: md5
-      md5: 5863b6b1a25265ef1f6cbd9fae74dd4a.dir
-      size: 7954
-      nfiles: 3
+      md5: 77e9a8b85f11c4786561e6ab72acd890.dir
+      size: 301868
+      nfiles: 5
     - path: models/naive_bayes
       hash: md5
       md5: bc9f58b003b3605e541730a03cfc8a12.dir
@@ -180,8 +188,8 @@ stages:
       size: 7283
     - path: conf/config.yaml
       hash: md5
-      md5: 62f7eba7c6f4607341926c269b00518e
-      size: 603
+      md5: 833357a6924326673291a71520254b16
+      size: 685
     - path: conf/model/logreg.yaml
       hash: md5
       md5: 9c52094d1fc7febea97f8f3689f2c6d7
@@ -193,8 +201,8 @@ stages:
       nfiles: 1
     - path: src/common.py
       hash: md5
-      md5: 47c63460d49b183880e02eef4f60c7b2
-      size: 2544
+      md5: eae660eccc4a3ac4f24cf69213f8ce16
+      size: 3670
     - path: src/evaluate.py
       hash: md5
       md5: bf6371bbe19ba1d5a672c22714d04848
@@ -225,8 +233,8 @@ stages:
       size: 7265
     - path: conf/config.yaml
       hash: md5
-      md5: 62f7eba7c6f4607341926c269b00518e
-      size: 603
+      md5: 833357a6924326673291a71520254b16
+      size: 685
     - path: conf/model/naive_bayes.yaml
       hash: md5
       md5: ddd80c64d67776857ce75c29981b9ea9
@@ -238,8 +246,8 @@ stages:
       nfiles: 1
     - path: src/common.py
       hash: md5
-      md5: 47c63460d49b183880e02eef4f60c7b2
-      size: 2544
+      md5: eae660eccc4a3ac4f24cf69213f8ce16
+      size: 3670
     - path: src/evaluate.py
       hash: md5
       md5: bf6371bbe19ba1d5a672c22714d04848
@@ -262,8 +270,8 @@ stages:
     deps:
     - path: conf/config.yaml
       hash: md5
-      md5: 62f7eba7c6f4607341926c269b00518e
-      size: 603
+      md5: 833357a6924326673291a71520254b16
+      size: 685
     - path: conf/model/lstm.yaml
       hash: md5
       md5: 3fb76952a7e10b2c63ce914033b9b36d
@@ -282,12 +290,12 @@ stages:
       size: 4832193
     - path: src/common.py
       hash: md5
-      md5: 47c63460d49b183880e02eef4f60c7b2
-      size: 2544
+      md5: eae660eccc4a3ac4f24cf69213f8ce16
+      size: 3670
     - path: src/train_lstm.py
       hash: md5
-      md5: 0eb7ca41255ad87ec57ca940f14eda39
-      size: 4733
+      md5: af0269c6dbd6c28bcf3060caa1cfb91d
+      size: 4563
     outs:
     - path: artifacts/lstm/confusion_matrix.png
       hash: md5
@@ -303,10 +311,14 @@ stages:
       size: 7370
     - path: artifacts/lstm/train_config.yaml
       hash: md5
-      md5: 2fc0c5da2d5060e0e3bdbaef9e38cdaf
-      size: 750
+      md5: 6c41445f2f33f784387dcd72199a65ef
+      size: 832
+    - path: artifacts/lstm/wordcloud.png
+      hash: md5
+      md5: 0dfe47d951e04bb54d515ba5c15881b7
+      size: 254543
     - path: models/lstm
       hash: md5
-      md5: 2335ef8dee46552b0944b4db473bd32f.dir
+      md5: 10cc1e780df9c573aeb47e491b91ca97.dir
       size: 14752823
       nfiles: 3

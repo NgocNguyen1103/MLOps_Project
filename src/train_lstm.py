@@ -15,7 +15,7 @@ from omegaconf import DictConfig, OmegaConf
 from sklearn.metrics import accuracy_score, f1_score, confusion_matrix
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import LabelEncoder
-from common import configure_mlflow, data_hash, ensure_dirs, git_commit, save_resolved_config, write_json
+from common import configure_mlflow, data_hash, ensure_dirs, git_commit, save_resolved_config, save_training_plots, write_json
 
 @hydra.main(version_base='1.3', config_path='../conf', config_name='config')
 def main(cfg: DictConfig) -> None:
@@ -58,7 +58,7 @@ def main(cfg: DictConfig) -> None:
         metrics = {'accuracy': float(accuracy_score(y_test, predictions)), 'macro_f1': float(f1_score(y_test, predictions, average='macro'))}
         write_json(out / 'metrics.json', metrics); mlflow.log_metrics(metrics)
         pd.DataFrame({'actual': encoder.inverse_transform(y_test), 'predicted': encoder.inverse_transform(predictions)}).to_csv(out / 'predictions.csv', index=False)
-        plt.figure(figsize=(7, 6)); sns.heatmap(confusion_matrix(y_test, predictions), annot=True, fmt='d', cmap='Blues', xticklabels=encoder.classes_, yticklabels=encoder.classes_); plt.xlabel('Predicted'); plt.ylabel('Actual'); plt.tight_layout(); plt.savefig(out / 'confusion_matrix.png', dpi=150); plt.close()
+        save_training_plots(encoder.inverse_transform(y_test), encoder.inverse_transform(predictions), fit.text, out, cfg)
         model.save(model_dir / 'model.keras')
         (model_dir / 'tokenizer.json').write_text(tokenizer.to_json(), encoding='utf-8')
         joblib.dump(encoder, model_dir / 'labels.joblib')

@@ -23,6 +23,10 @@ tfidf:
   ngram_range: [1, 2]
   min_df: 1
   max_df: 1.0
+plots:
+  wordcloud_width: 1000
+  wordcloud_height: 500
+  wordcloud_max_words: 200
 mlflow:
   experiment_name: bbc-document-classification
   tracking_uri: ${oc.env:MLFLOW_TRACKING_URI,mlruns}

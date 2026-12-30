@@ -44,6 +44,7 @@ stages:
         - conf/config.yaml
         - conf/model/${item}.yaml
         - artifacts/features
+        - data/processed/train.csv
         - data/raw/bbc-text.csv
       outs:
         - models/${item}
@@ -68,6 +69,7 @@ stages:
           cache: false
     plots:
       - artifacts/lstm/confusion_matrix.png
+      - artifacts/lstm/wordcloud.png
 
   evaluate:
     foreach: [logreg, naive_bayes]

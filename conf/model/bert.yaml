@@ -1,0 +1,19 @@
+name: bert
+kind: bert
+pretrained_model: google-bert/bert-base-uncased
+# Pin the upstream model snapshot rather than relying on a moving branch.
+revision: 86b5e0934494bd15c9632b12f734a8a67f723594
+max_length: 128
+batch_size: 2
+gradient_accumulation_steps: 8
+epochs: 2
+learning_rate: 0.00002
+weight_decay: 0.01
+optimizer_foreach: false
+gradient_checkpointing: true
+validation_size: 0.15
+warmup_ratio: 0.1
+max_grad_norm: 1.0
+mixed_precision: true
+device: auto
+log_every_batches: 100

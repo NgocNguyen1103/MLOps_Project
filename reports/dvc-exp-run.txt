@@ -1,17 +1,25 @@
-Reproducing experiment 'tracked-metrics-test'
+Reproducing experiment 'logreg-c-1-5'
 'data/raw/bbc-text.csv.dvc' didn't change, skipping
 Stage 'validate' didn't change, skipping
 Stage 'prepare' didn't change, skipping
 Stage 'features' didn't change, skipping
-Stage 'train@logreg' is cached - skipping run, checking out outputs
+Running stage 'train@logreg':
+> python src/train.py model=logreg
+2026/12/30 11:18:40 INFO mlflow.tracking.fluent: Experiment with name 'bbc-document-classification' does not exist. Creating a new experiment.
+{'accuracy': 0.9765258215962441, 'macro_f1': 0.9754145759444967}
 Updating lock file 'dvc.lock'
 
 Stage 'train@naive_bayes' didn't change, skipping
 Stage 'train_lstm' didn't change, skipping
-Stage 'evaluate@logreg' is cached - skipping run, checking out outputs
+Running stage 'evaluate@logreg':
+> python src/evaluate.py model=logreg
 Updating lock file 'dvc.lock'
 
 Stage 'evaluate@naive_bayes' didn't change, skipping
+WARNING: The following untracked files were present in the experiment directory after reproduction but will not be included in experiment commits:
+	outputs/2026-12-30/11-18-48/evaluate.log, outputs/2026-12-30/11-18-48/.hydra/hydra.yaml, outputs/2026-12-30/11-18-48/.hydra/overrides.yaml, outputs/2026-12-30/11-18-48/.hydra/config.yaml, outputs/2026-12-30/11-18-40/train.log, outputs/2026-12-30/11-18-40/.hydra/hydra.yaml, outputs/2026-12-30/11-18-40/.hydra/overrides.yaml, outputs/2026-12-30/11-18-40/.hydra/config.yaml
 
-Ran experiment(s): tracked-metrics-test
-Experiment results have been applied to your workspace.
+Ran experiment(s): logreg-c-1-5
+To apply the results of an experiment to your workspace run:
+
+	dvc exp apply <exp>

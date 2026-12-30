@@ -1,0 +1,315 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=2.1cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{float}
+\usepackage{placeins}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{setspace}
+\usepackage{amsmath}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{tocloft}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{hyperref}
+\hypersetup{hidelinks}
+\lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,frame=single,columns=fullflexible}
+\graphicspath{{./}}
+\setlength{\emergencystretch}{3em}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+\setstretch{1.04}
+\setlist[itemize]{leftmargin=*,itemsep=3pt,topsep=4pt,parsep=0pt}
+\setlength{\textfloatsep}{12pt plus 2pt minus 2pt}
+\setlength{\intextsep}{12pt plus 2pt minus 2pt}
+\setcounter{tocdepth}{1}
+\setlength{\cftsecnumwidth}{3em}
+\renewcommand{\thesection}{\Roman{section}}
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.7em}{}
+\titlespacing*{\section}{0pt}{2ex plus 0.5ex}{0.8ex}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.7em}{}
+\titlespacing*{\subsection}{0pt}{1.4ex plus 0.4ex}{0.5ex}
+% Retain the document's seven-part structure as compact Roman-numbered sections.
+\let\chapter\section
+\let\section\subsection
+
+\begin{document}
+\color{black}
+\begin{center}
+  {\Large\bfseries Reproducible MLOps for BBC News Classification\par}
+  \vspace{3pt}
+  {\normalsize Data Versioning, Experiment Tracking and Model Evaluation\par}
+  \vspace{6pt}
+  Nguyen Quang Ngoc \quad | \quad Student ID: 2540086\\
+  Master M2 -- USTH \quad | \quad December 2026
+\end{center}
+\begin{abstract}
+This project builds a reproducible document-classification workflow around a five-topic BBC news corpus. Git versions the source and data pointers, Hydra composes configuration, DVC versions data and orchestrates stages, and MLflow records experiments. Two TF--IDF classifiers, a bidirectional LSTM and a separately fine-tuned BERT model are evaluated on a common held-out split. On the selected version-2 configuration, Logistic Regression, Multinomial Naive Bayes, the LSTM and BERT achieve accuracies of 98.12\%, 97.42\%, 79.11\% and 98.59\%, respectively. These numbers describe this particular exploratory workflow, not unbiased final estimates: the held-out test results were repeatedly inspected during model selection. The report documents data recovery, selective reruns, experiment provenance, error patterns and limitations.
+\end{abstract}
+\begingroup\let\section\chapter\tableofcontents\endgroup
+
+\chapter{Description of the project}
+\section{Task and data}
+The task is single-label classification of BBC news articles into business, entertainment, politics, sport and tech. Version 1 of the input CSV contains 2,225 rows with \texttt{category} and \texttt{text} columns. Version 2 removes 99 exact duplicate texts and contains 2,126 rows. The provided \texttt{Main\_ML.py} and \texttt{Main\_DL.py} were used as references: their approaches were reorganized into configurable pipeline stages rather than run as unchanged scripts. The models are comparable in family, but preprocessing, split and training settings differ from the original scripts and reference figures.
+
+\section{Architecture}
+Figure~\ref{fig:architecture} shows the default DVC chain and the separate BERT experiment. The LSTM and BERT consume prepared text directly; they do not consume TF--IDF features. The classical models consume the same prepared split, but use a vectorizer fitted only on the training texts. BERT is fine-tuned separately on that split and recorded in MLflow rather than executed by every DVC reproduction. Evaluation generates metrics and plots; the training stages also log model files and plots to MLflow.
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  every node/.style={font=\small},
+  box/.style={draw,rounded corners,align=center,minimum height=9mm,inner sep=3mm},
+  arr/.style={-{Stealth},thick}]
+\node[box] (git) at (-0.6,4.7) {Git\\code, YAML, pointers};
+\node[box] (hydra) at (6.5,4.7) {Hydra\\configuration};
+\node[box] (raw) at (-0.6,0) {DVC remote\\raw data};
+\node[box] (valid) at (2.1,0) {Validate\\(gate)};
+\node[box] (prep) at (4.3,0) {Clean and\\split};
+\node[box] (feat) at (7.1,2.3) {TF--IDF};
+\node[box] (ml) at (9.5,2.3) {LogReg /\\Naive Bayes};
+\node[box] (eval) at (12.2,2.3) {Evaluate};
+\node[box] (lstm) at (8.9,0) {BiLSTM};
+\node[box,densely dashed] (bert) at (8.9,-2.6) {BERT + Hydra\\separate run};
+\node[box] (outputs) at (16,0) {Parameters, models,\\metrics, plots, tags};
+\node[box] (tracking) at (19.4,0) {MLflow\\tracking};
+\begin{scope}[on background layer]
+  \node[draw,rounded corners,fit=(valid)(prep)(feat)(ml)(eval)(lstm),inner sep=4mm,
+        label={[font=\small]above left:DVC pipeline}] (pipeline) {};
+\end{scope}
+\draw[arr] (raw) -- (valid);
+\draw[arr] (valid) -- (prep);
+\draw[arr] (raw.south) -- ++(0,-1.3) -| ([xshift=-2mm]prep.south);
+\coordinate (branch) at ([xshift=3mm]prep.east);
+\draw[thick] (prep.east) -- (branch);
+\fill (branch) circle (2pt);
+\draw[arr] (branch) |- (feat.west);
+\draw[arr] (branch) -- (lstm.west);
+\draw[arr] (branch) |- (bert.west);
+\draw[arr] (feat) -- (ml);
+\draw[arr] (ml) -- (eval);
+\draw[arr] (ml.north) -- ++(0,0.8) -| ([xshift=3mm]outputs.north);
+\draw[arr] (eval.east) -- ++(0.35,0) -| ([xshift=-3mm]outputs.north);
+\draw[arr] (lstm.east) -- (outputs.west);
+\draw[arr] (bert.east) -- ++(0.35,0) -| (outputs.south);
+\draw[arr] (outputs) -- (tracking);
+\draw[arr,densely dashed] (git.east) -- node[above,font=\scriptsize] {versioned configuration} (hydra.west);
+\draw[arr,densely dashed] (git.south) -- node[right,font=\scriptsize] {pointers} (raw.north);
+\draw[arr,densely dashed] (hydra.south) -- (pipeline.north);
+\end{tikzpicture}%
+}
+\caption{Project architecture}
+\label{fig:architecture}
+\end{figure}
+
+\chapter{The tools and why they are needed}
+\section{Roles and boundaries}
+\textbf{Git} stores source code, configuration, small metrics and DVC pointer files as commits. Tags such as \texttt{data-v1} and \texttt{data-v2} identify versions, but Git alone does not store the underlying dataset in this project.
+
+\textbf{Hydra} composes \texttt{conf/config.yaml} with one model file, making seeds, preprocessing decisions, feature settings and model parameters configurable. Its multirun mode produces a Cartesian product of selected overrides. Hydra captures settings but does not decide whether a cached pipeline stage needs execution.
+
+\textbf{DVC} stores data and model objects in a content-addressed cache and a local remote folder outside the repository. Its \texttt{dvc.yaml} specifies dependencies and outputs; \texttt{dvc.lock} records their hashes. DVC relates data to Git commits and determines which stages need to run. A DVC remote can be copied independently of the Git repository, so the pointer and its corresponding objects must both be distributed.
+
+\textbf{MLflow} records model parameters, metrics, plots, models and provenance tags for individual training runs. It complements rather than replaces DVC: MLflow is organized around runs, whereas DVC is organized around tracked artifacts and pipeline dependencies. A local tracking directory is used by default. A configured HTTP server is checked before a stage starts, with local fallback if that server is unavailable; the implementation does not guarantee recovery if the server fails midway through a run.
+
+The raw-data gate is implemented with \textbf{pandas checks}, not Pandera. It rejects missing fields, empty text and labels outside the five classes. Pandera is installed but is not used as the schema implementation, so no Pandera-specific validation claim is made.
+
+\section{How the tools work together}
+A Git commit identifies the source and configuration, while DVC pointers identify the corresponding data objects. Hydra resolves the settings used by each stage; DVC compares dependencies with the lock file before executing the pipeline. MLflow then records the experiment parameters, metrics and artifacts, with tags linking a run back to its code and input data. This division separates reproducible execution from experiment analysis while retaining a path between them.
+
+\chapter{Data and preprocessing}
+\section{Data versions and recovery}
+The initial source is the BBC text CSV distributed through \url{https://github.com/codehax41/BBC-Text-Classification}. The DVC pointers identify the following data versions:
+
+\textbf{Version 1 MD5:} \texttt{f9fbdf2d83a17f0e09ddc33c56816ed1}\\
+\textbf{Version 2 MD5:} \texttt{ebef0b9ab8d41ef44a02487cb5d82418}
+
+These hashes identify bytes, not semantic equivalence or security authenticity.
+
+The two data versions are identified by Git tags and DVC pointers. Recovery was verified by checking out version 1, removing its local CSV and cached object, and restoring it from the DVC remote; the recovered dataset contained 2,225 rows. Checking out version 2 restored 2,126 rows. The README documents the version-switching commands and an ignore-rule workaround for the historical tag. The remote used in this evaluation is local to the machine, not an off-site backup.
+
+\section{Cleaning and split}
+The selected preparation strips surrounding whitespace, lowercases text, removes texts shorter than 10 characters, and removes exact duplicate texts. It uses a stratified 80/20 train/test split with seed 42. Version 2 yields 1,700 training and 426 test articles. The selected classical vectorizer uses up to 20,000 features and unigrams plus bigrams. Its vocabulary and IDF weights are learned from training text only. The LSTM makes an additional stratified validation split of the training data and fits its tokenizer only on the fitting subset; test text is not used to fit its vocabulary.
+
+The version-1 pipeline already removed duplicates during preparation. Consequently the compared version-1 and version-2 runs can yield identical prepared data and results. This is not evidence that raw-data versioning has no effect in general; it is a consequence of the chosen cleaning operation and ordering.
+
+\section{Preprocessing comparison}
+Punctuation retention and removal were compared after deduplication, with the same data version and split. Table~\ref{tab:preprocess} shows the measured results; the full records are in \path{reports/preprocessing-comparison.md}. The classical vectorizer already treats punctuation as a separator, so unchanged predictions are plausible. The LSTM uses a different tokenizer and changed more. These comparisons used a 64-unit LSTM with dropout 0.5, not the later selected dropout 0.3 configuration.
+
+\begin{table}[H]\centering
+\begin{tabular}{llrr}\toprule
+Model & Punctuation & Accuracy & Macro F1\\\midrule
+Logistic Regression & retained & 98.12\% & 98.06\%\\
+Logistic Regression & removed & 98.12\% & 98.06\%\\
+Naive Bayes & retained & 97.42\% & 97.30\%\\
+Naive Bayes & removed & 97.42\% & 97.30\%\\
+LSTM (dropout 0.5) & retained & 72.07\% & 69.01\%\\
+LSTM (dropout 0.5) & removed & 68.31\% & 63.53\%\\\bottomrule
+\end{tabular}
+\caption{Effect of punctuation handling on the common version-2 split.}\label{tab:preprocess}
+\end{table}
+A limitation of this comparison is that the preprocessing runs included uncommitted changes. Their resolved configurations were retained, but the Git commit alone is insufficient to reconstruct the exact working tree.
+
+\chapter{The pipeline}
+\section{Stages and dependency graph}
+DVC executes \texttt{validate}, \texttt{prepare}, \texttt{features}, classical \texttt{train} and \texttt{evaluate} branches, plus a separate \texttt{train\_lstm} stage. Classical branches are defined with \texttt{foreach}; the LSTM is not inside that \texttt{foreach}. Metrics are declared uncached, while model files, prediction files and plots are DVC outputs. Confusion matrices and word clouds are also logged with training runs.
+
+\texttt{dvc dag} confirms this structure: preparation feeds both TF--IDF and the LSTM, while features feed the two classical model branches. The full graph is saved in \path{reports/dvc-dag.txt}. The stage configuration files read by Hydra are listed as DVC dependencies. Consequently, DVC detects changes to those files, but it tracks the \emph{whole YAML file} as a dependency rather than individual Hydra keys. A change in the shared \path{conf/config.yaml} can therefore invalidate more stages than strictly necessary.
+
+\section{Reproduction and selective reruns}
+An unchanged \texttt{dvc repro} skipped every stage; its captured output is in the report evidence file \texttt{dvc-unchanged-rerun.txt}. In a separate clone, changing only Logistic Regression's \(C\) from 2 to 1.5 reran \texttt{train@logreg} and \texttt{evaluate@logreg}; validation, preparation, features, Naive Bayes and the LSTM were skipped. The observed output is preserved in \path{reports/dvc-selective-rerun.txt}. This demonstrates stage-level invalidation for a model-specific setting, not fine-grained invalidation for every parameter.
+
+The complete workflow was verified in a fresh Python 3.10 environment on the same machine: dependency installation, data restoration, forced execution and the three automated tests succeeded. This verifies a clean environment but not cross-machine or cross-platform portability. DVC normally reuses unchanged outputs; \texttt{dvc repro --force} executes the stages and records new MLflow runs.
+
+\chapter{Experiment tracking and hyperparameter optimisation}
+\section{MLflow evidence and provenance}
+Each model training run logs its model-specific parameters, accuracy, macro F1, model artifact, confusion matrix, word cloud and resolved training configuration. Classical evaluation stages also create separate MLflow runs with additional reports. Figure~\ref{fig:mlflow-table} is a screenshot of the classical-model sweep. Figure~\ref{fig:mlflow-provenance} shows a version-2 Logistic Regression run with the model parameters, metrics, Git and data-hash tags.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{table1.png}
+\caption{MLflow UI: classical-model runs, model parameters, accuracy, macro F1 and provenance tags.}\label{fig:mlflow-table}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth,height=0.31\textheight,keepaspectratio]{locgreg_v2.png}
+\caption{MLflow UI: version-2 Logistic Regression run with \(C=2\), data hash and Git commit.}\label{fig:mlflow-provenance}
+\end{figure}
+
+The run in Figure~\ref{fig:mlflow-provenance} links commit \texttt{f2b2096} to the version-2 data hash recorded in its DVC pointer. Together, these tags identify the code and input version associated with the recorded parameters and metrics. This link assumes that the working tree was unchanged when the run was executed.
+
+\section{Classical-model sweeps}
+Hydra multirun compared three values for each classical model. Table~\ref{tab:classical-sweep} reports the recorded test metrics. Logistic Regression accuracy increased by 1.41 percentage points from \(C=0.5\) to \(C=2\), while Naive Bayes improved by 2.11 points from \(\alpha=1\) to \(\alpha=0.1\). Thus both algorithms were sensitive to the tested regularization or smoothing choices on this split. These test results were used to select \(C=2\) and \(\alpha=0.1\); using the test set for selection makes the final reported test performance optimistically biased.
+\begin{table}[H]\centering
+\begin{tabular}{llrr}\toprule
+Model & Parameter & Accuracy & Macro F1\\\midrule
+Logistic Regression & \(C=0.5\) & 96.71\% & 96.72\%\\
+Logistic Regression & \(C=1\) & 97.18\% & 97.13\%\\
+Logistic Regression & \(C=2\) & 98.12\% & 98.06\%\\
+Naive Bayes & \(\alpha=1\) & 95.31\% & 95.21\%\\
+Naive Bayes & \(\alpha=0.5\) & 97.18\% & 97.14\%\\
+Naive Bayes & \(\alpha=0.1\) & 97.42\% & 97.30\%\\\bottomrule
+\end{tabular}
+\caption{Classical-model Hydra experiments.}\label{tab:classical-sweep}
+\end{table}
+
+\section{LSTM sweep}
+The bidirectional LSTM was adapted from the supplied script but uses a smaller CPU-oriented configuration: vocabulary size 15,000, sequence length 128, embedding size 64, and three epochs. Hydra multirun varied units and dropout. The selected run maximized final validation accuracy (Table~\ref{tab:lstm-sweep}). With 64 units, reducing dropout from 0.5 to 0.3 improved validation accuracy from 69.02\% to 80.78\%; with dropout 0.3, increasing the units from 32 to 64 improved it from 63.14\% to 80.78\%. These results suggest that capacity and regularization matter under this short training schedule, although one split and one seed are insufficient to establish a general effect. Test metrics were also calculated during the sweep and inspected, limiting the strength of the final test claim.
+\begin{table}[H]\centering
+\begin{tabular}{rrrrr}\toprule
+Units & Dropout & Validation accuracy & Test accuracy & Test macro F1\\\midrule
+32 & 0.3 & 63.14\% & 63.15\% & 55.95\%\\
+32 & 0.5 & 58.43\% & 61.74\% & 50.80\%\\
+64 & 0.3 & 80.78\% & 79.11\% & 77.97\%\\
+64 & 0.5 & 69.02\% & 72.07\% & 69.01\%\\\bottomrule
+\end{tabular}
+\caption{LSTM multirun; validation accuracy selects 64 units and dropout 0.3.}\label{tab:lstm-sweep}
+\end{table}
+
+\section{BERT fine-tuning}
+A separate experiment fine-tuned \texttt{bert-base-uncased}, pinned to revision \texttt{86b5e0934494}, using PyTorch and an RTX 2050. The 1,700 training articles were divided into 1,445 fitting and 255 validation examples. Two epochs used a maximum length of 128 tokens, batch size 2, gradient accumulation of 8 and learning rate \(2\times10^{-5}\). The second checkpoint had the higher validation macro F1: 98.09\%, compared with 97.69\% after the first epoch. Only that checkpoint was evaluated on the shared test split. The MLflow training run lasted approximately 141 seconds, excluding dependency installation and the pretrained-model download.
+
+BERT was run outside the default DVC pipeline to avoid repeating the more expensive fine-tuning step on every rebuild. MLflow stores the model, tokenizer, resolved settings, validation metrics and test artifacts; the approximately 418 MiB model file is omitted from the DVC remote. The run recorded a dirty Git working tree, so its commit tag alone does not identify the complete implementation. Its exact training and helper scripts, data pointer, resolved configuration and input hashes were logged as MLflow artifacts and tags.
+
+\section{DVC experiment comparison}
+DVC experiments provide a second view of model selection. For Logistic Regression, the baseline \(C=2\) achieved 98.12\% accuracy and 98.06\% macro F1, compared with 97.65\% and 97.54\% for \(C=1.5\). The experiment is recorded as \texttt{logreg-c-1-5} and can be compared with the baseline using \texttt{dvc exp show --all-commits}. DVC experiment references need to be retained when transferring the repository history.
+
+\IfFileExists{dvc-exp-screenshot.png}{%
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{dvc-exp-screenshot.png}\caption{DVC experiment comparison.}\end{figure}
+}{}
+
+\chapter{Exploitation of the results}
+\section{Model comparison}
+Table~\ref{tab:final} summarizes the selected configurations on the same 426-article test split. BERT correctly classified 420 articles, two more than Logistic Regression and five more than Naive Bayes. Its accuracy advantage over Logistic Regression is 0.47 percentage points, a small difference on a 426-item sample. Logistic Regression correctly classified 81 more articles than the LSTM. The two TF--IDF models and BERT achieve similar macro F1 and accuracy, whereas the LSTM's lower macro F1 indicates greater variation between classes. These results apply to this dataset, split and training budget; they do not establish a general ranking for all document-classification tasks.
+\begin{table}[H]\centering
+\begin{tabular}{lrrr}\toprule
+Model & Accuracy & Macro F1 & Correct / 426\\\midrule
+Logistic Regression & 98.12\% & 98.06\% & 418\\
+Multinomial Naive Bayes & 97.42\% & 97.30\% & 415\\
+Bidirectional LSTM & 79.11\% & 77.97\% & 337\\
+BERT, fine-tuned & 98.59\% & 98.57\% & 420\\\bottomrule
+\end{tabular}\caption{Selected model results on the shared test set.}\label{tab:final}
+\end{table}
+
+\section{Class-level results and error analysis}
+Accuracy alone hides important differences between topics. Table~\ref{tab:class-recall} reports recall: the proportion of actual articles in each class that the model correctly identified. The two TF--IDF classifiers have identical sport, politics and tech recall; Logistic Regression performs better on business and entertainment. BERT correctly identifies every entertainment and sport article in this split. The LSTM recognizes sport well but misses considerably more politics and tech articles.
+
+\begin{table}[H]\centering
+\begin{tabular}{lrrrrr}\toprule
+Actual class & Test articles & LogReg & Naive Bayes & LSTM & BERT\\\midrule
+Business & 101 & 100.00\% & 99.01\% & 82.18\% & 98.02\%\\
+Entertainment & 74 & 98.65\% & 95.95\% & 83.78\% & 100.00\%\\
+Politics & 81 & 96.30\% & 96.30\% & 54.32\% & 98.77\%\\
+Sport & 101 & 100.00\% & 100.00\% & 98.02\% & 100.00\%\\
+Tech & 69 & 94.20\% & 94.20\% & 71.01\% & 95.65\%\\\bottomrule
+\end{tabular}
+\caption{Per-class recall on the 426-article test set.}\label{tab:class-recall}
+\end{table}
+
+Figures~\ref{fig:lr-cm}--\ref{fig:lstm-cm} show actual classes on rows and predictions on columns. Logistic Regression made eight errors: three tech articles and two politics articles were predicted as business; its remaining errors were entertainment-to-business, politics-to-entertainment and tech-to-politics. Naive Bayes made eleven errors, including the same three tech-to-business and two politics-to-business errors. Although Logistic Regression correctly recalled every business article, its business precision was 94.39\% because six articles from other classes were assigned to business. Perfect recall for one class therefore does not imply that every prediction of that class was correct.
+
+\begin{figure}[H]\centering
+\begin{minipage}[t]{0.48\textwidth}\centering
+\includegraphics[width=\linewidth]{logreg_confusion_matrix_v2.png}
+\caption{Logistic Regression confusion matrix.}\label{fig:lr-cm}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\textwidth}\centering
+\includegraphics[width=\linewidth]{naive_confusion_matrix_full.png}
+\caption{Naive Bayes confusion matrix.}\label{fig:nb-cm}
+\end{minipage}
+\end{figure}
+
+\Needspace{7\baselineskip}
+The LSTM made 89 errors. Of these, 31 were politics predicted as tech and 19 were tech predicted as politics: together, this two-way confusion accounts for 50 errors, or 56.18\% of its mistakes. Its politics recall was 54.32\%, and its tech precision was 52.13\%; the latter means that nearly half of its predictions of tech were incorrect. The LSTM retained strong sport recall (99 of 101). Topic overlap is a possible explanation, but the confusion matrix alone does not establish why any particular article was misclassified. Examining the misclassified texts and prediction confidence would be required to support that claim.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.55\textwidth]{lstm_confusion_matrix_best.png}
+\caption{Selected LSTM confusion matrix.}\label{fig:lstm-cm}
+\end{figure}
+
+The LSTM truncates articles to 128 tokens and was trained for three epochs; the reference script used a longer sequence and a larger training budget. These are plausible contributors to the gap from the 99.22\% reference, but preprocessing and the split also differ, so the cause cannot be isolated from this experiment. A controlled comparison should vary sequence length and training duration while keeping the split and evaluation procedure fixed. Figure~\ref{fig:wordcloud} summarizes frequent training words; it is not an explanation of individual predictions.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.78\textwidth]{logreg_wordcloud.png}
+\caption{Classical-model training-text word cloud.}\label{fig:wordcloud}
+\end{figure}
+\FloatBarrier
+
+\section{BERT error analysis}
+BERT made six errors: three tech articles and one politics article were predicted as business, one business article as entertainment, and one business article as tech (Figure~\ref{fig:bert-cm}). Compared with Logistic Regression on the same examples, both models were correct on 415 articles and both were wrong on three; BERT alone was correct on five, and Logistic Regression alone was correct on three. The two additional correct predictions explain BERT's small overall advantage. The observed difference should not be treated as conclusive without further evaluation, especially because this test set has already been inspected during other model comparisons.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.55\textwidth]{bert_confusion_matrix.png}
+\caption{Fine-tuned BERT confusion matrix on the shared test split.}\label{fig:bert-cm}
+\end{figure}
+
+\Needspace{10\baselineskip}
+\chapter{Critical review}
+\section{What would break in production?}
+\begin{itemize}
+\Needspace{5\baselineskip}\item \textbf{Generalization and leakage:} model and preprocessing choices were compared on the test set. Future evaluation should reserve an untouched test set, use training-only cross-validation or validation for selection, and consider article source or time-based splits.
+\Needspace{5\baselineskip}\item \textbf{Traceability:} Git hashes do not capture uncommitted changes. Some exploratory runs had a dirty working tree; production runs should refuse dirty state or record a patch and a content hash of the full resolved configuration.
+\Needspace{5\baselineskip}\item \textbf{Storage and recovery:} a local DVC remote on the same machine is not disaster recovery. Use access-controlled off-machine object storage, verify backups and restore them periodically. Preserve DVC experiment references as well as Git commits and tags.
+\Needspace{5\baselineskip}\item \textbf{Tracking availability:} local fallback only checks connectivity before a stage starts. A server failure during logging can still interrupt a run, and fallback runs require later reconciliation with the server.
+\Needspace{5\baselineskip}\item \textbf{Environment drift:} primary dependencies are pinned, but transitive dependencies are not fully locked. Add a complete dependency lock and a container image, then test the rebuild on independent machines and hardware.
+\Needspace{5\baselineskip}\item \textbf{Quality and monitoring:} the validation gate checks schema and labels but does not monitor distribution shift, latency, fairness or online model quality. Add CI, data-quality tests, a model registry, staged deployment, prediction logging with privacy controls, drift alerts and a rollback mechanism.
+\end{itemize}
+
+\section{Remaining work and conclusion}
+The pipeline demonstrates data versioning, selective execution, experiment tracking and local recovery for a document-classification task. Further work is needed to complete the merged pull-request workflow, verify cross-machine reproducibility and establish an untouched final evaluation. Model accuracy alone is insufficient for production deployment; operational monitoring and verified recovery are equally important.
+
+\begin{thebibliography}{9}
+\bibitem{dataset} BBC Text Classification repository and dataset. \url{https://github.com/codehax41/BBC-Text-Classification}.
+\bibitem{dvc} DVC documentation. \url{https://dvc.org/doc}.
+\bibitem{hydra} Hydra documentation. \url{https://hydra.cc/docs/intro/}.
+\bibitem{mlflow} MLflow documentation. \url{https://mlflow.org/docs/latest/}.
+\bibitem{scikit} scikit-learn documentation. \url{https://scikit-learn.org/stable/}.
+\bibitem{bert} BERT base uncased model card. \url{https://huggingface.co/google-bert/bert-base-uncased}.
+\end{thebibliography}
+\end{document}

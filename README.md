@@ -92,14 +92,31 @@ first save your work and run:
 ```bash
 git checkout data-v1
 # The original tag used an older ignore rule that prevents DVC checkout.
-git show master:.gitignore > .gitignore
+git show main:.gitignore > .gitignore
 dvc pull data/raw/bbc-text.csv.dvc
 dvc checkout data/raw/bbc-text.csv.dvc
 ```
 
-To return to the latest version, run `git switch master` followed by
+To return to the latest version, run `git switch main` followed by
 `dvc checkout data/raw/bbc-text.csv.dvc`. The Git checkout commands change
 your working tree; do not run them with unsaved work.
 
 The LSTM adapts `Main_DL.py`; its tokenizer is fitted on training data only.
-BERT is not included in the pipeline or the DVC remote.
+
+## Separate BERT experiment
+
+BERT fine-tuning is separate from `dvc repro` because it is more expensive.
+Install the optional dependencies and run it after restoring the prepared data:
+
+```bash
+pip install -r requirements-bert.txt
+python src/train_bert.py model=bert
+```
+
+The first run downloads the pinned `google-bert/bert-base-uncased` model.
+CUDA is used when available; otherwise the run uses CPU. The checkpoint is
+selected by macro F1 on a validation subset of the training data, then
+measured on the shared test split. MLflow records the model, tokenizer,
+parameters, metrics, plots, code and data provenance. BERT models are not
+included in the DVC remote or the default rebuild because of their size and
+training cost; rerun the command above to recreate one.

@@ -1,0 +1,4 @@
+# Optional BERT experiment; install after requirements.txt.
+# Linux PyPI torch includes CUDA runtime dependencies; NVIDIA driver required for GPU.
+torch==2.5.1
+transformers==4.46.3

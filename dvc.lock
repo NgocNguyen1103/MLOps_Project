@@ -9,8 +9,8 @@ stages:
       size: 524
     - path: data/raw/bbc-text.csv
       hash: md5
-      md5: f9fbdf2d83a17f0e09ddc33c56816ed1
-      size: 5057493
+      md5: ebef0b9ab8d41ef44a02487cb5d82418
+      size: 4832193
     - path: src/common.py
       hash: md5
       md5: 338f87b091b7f7de78da3f3397fa3c06
@@ -22,14 +22,14 @@ stages:
     outs:
     - path: artifacts/validation_report.json
       hash: md5
-      md5: 97e1dc9d51fc0c4ea6e8be66acb91999
+      md5: 9540d92ababbeaf356104b56a53de279
       size: 52
   prepare:
     cmd: python src/prepare.py
     deps:
     - path: artifacts/validation_report.json
       hash: md5
-      md5: 97e1dc9d51fc0c4ea6e8be66acb91999
+      md5: 9540d92ababbeaf356104b56a53de279
       size: 52
     - path: conf/config.yaml
       hash: md5
@@ -37,8 +37,8 @@ stages:
       size: 524
     - path: data/raw/bbc-text.csv
       hash: md5
-      md5: f9fbdf2d83a17f0e09ddc33c56816ed1
-      size: 5057493
+      md5: ebef0b9ab8d41ef44a02487cb5d82418
+      size: 4832193
     - path: src/common.py
       hash: md5
       md5: 338f87b091b7f7de78da3f3397fa3c06
@@ -86,7 +86,7 @@ stages:
     outs:
     - path: artifacts/features
       hash: md5
-      md5: 183ad4e7c8b168d150430a12b3a88686.dir
+      md5: d5a0645708cd384d7a4397505d82fb1a.dir
       size: 5645279
       nfiles: 7
   train@logreg:
@@ -94,7 +94,7 @@ stages:
     deps:
     - path: artifacts/features
       hash: md5
-      md5: 183ad4e7c8b168d150430a12b3a88686.dir
+      md5: d5a0645708cd384d7a4397505d82fb1a.dir
       size: 5645279
       nfiles: 7
     - path: conf/config.yaml
@@ -107,8 +107,8 @@ stages:
       size: 80
     - path: data/raw/bbc-text.csv
       hash: md5
-      md5: f9fbdf2d83a17f0e09ddc33c56816ed1
-      size: 5057493
+      md5: ebef0b9ab8d41ef44a02487cb5d82418
+      size: 4832193
     - path: src/common.py
       hash: md5
       md5: 338f87b091b7f7de78da3f3397fa3c06
@@ -133,7 +133,7 @@ stages:
     deps:
     - path: artifacts/features
       hash: md5
-      md5: 183ad4e7c8b168d150430a12b3a88686.dir
+      md5: d5a0645708cd384d7a4397505d82fb1a.dir
       size: 5645279
       nfiles: 7
     - path: conf/config.yaml
@@ -142,12 +142,12 @@ stages:
       size: 524
     - path: conf/model/naive_bayes.yaml
       hash: md5
-      md5: c4b64a87bcc345af48421a3635872120
+      md5: ddd80c64d67776857ce75c29981b9ea9
       size: 66
     - path: data/raw/bbc-text.csv
       hash: md5
-      md5: f9fbdf2d83a17f0e09ddc33c56816ed1
-      size: 5057493
+      md5: ebef0b9ab8d41ef44a02487cb5d82418
+      size: 4832193
     - path: src/common.py
       hash: md5
       md5: 338f87b091b7f7de78da3f3397fa3c06
@@ -159,12 +159,12 @@ stages:
     outs:
     - path: artifacts/train/naive_bayes
       hash: md5
-      md5: e3fe2c3e9fbf09349cb1c4c32f281974.dir
-      size: 7838
+      md5: b368025c20d4d92e6a8036edd855af49.dir
+      size: 7875
       nfiles: 3
     - path: models/naive_bayes
       hash: md5
-      md5: 27ea0f1493449b751fa82bec4009b730.dir
+      md5: bc9f58b003b3605e541730a03cfc8a12.dir
       size: 1601087
       nfiles: 1
   evaluate@logreg:
@@ -221,19 +221,19 @@ stages:
       size: 771268
     - path: artifacts/train/naive_bayes/predictions.csv
       hash: md5
-      md5: 80d71a7b42bab1efd9b61f0ccecba6e6
-      size: 7227
+      md5: 36b8e472e28eac9f726d94f3afd70f5a
+      size: 7265
     - path: conf/config.yaml
       hash: md5
       md5: ade8a762b06c8705f277c743c6481f32
       size: 524
     - path: conf/model/naive_bayes.yaml
       hash: md5
-      md5: c4b64a87bcc345af48421a3635872120
+      md5: ddd80c64d67776857ce75c29981b9ea9
       size: 66
     - path: models/naive_bayes
       hash: md5
-      md5: 27ea0f1493449b751fa82bec4009b730.dir
+      md5: bc9f58b003b3605e541730a03cfc8a12.dir
       size: 1601087
       nfiles: 1
     - path: src/common.py
@@ -247,13 +247,13 @@ stages:
     outs:
     - path: artifacts/evaluation/naive_bayes/confusion_matrix.png
       hash: md5
-      md5: a4fd8f63eba5a7218a4c6c41f1d31e29
-      size: 44813
+      md5: 96af3055643949c4398d148b769f2fe8
+      size: 44248
     - path: artifacts/evaluation/naive_bayes/metrics.json
       hash: md5
-      md5: 17b417c3aed759ceaa6005243a48c477
-      size: 71
+      md5: 5f52822e38dff7b473958c9bf23b665a
+      size: 70
     - path: artifacts/evaluation/naive_bayes/top_terms.png
       hash: md5
-      md5: d2a9f570f8bdd00deb94daff24b407e2
-      size: 27051
+      md5: 055678caf34479092e42d1d2e1cfd6bf
+      size: 26205

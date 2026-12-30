@@ -1,0 +1,17 @@
+Reproducing experiment 'tracked-metrics-test'
+'data/raw/bbc-text.csv.dvc' didn't change, skipping
+Stage 'validate' didn't change, skipping
+Stage 'prepare' didn't change, skipping
+Stage 'features' didn't change, skipping
+Stage 'train@logreg' is cached - skipping run, checking out outputs
+Updating lock file 'dvc.lock'
+
+Stage 'train@naive_bayes' didn't change, skipping
+Stage 'train_lstm' didn't change, skipping
+Stage 'evaluate@logreg' is cached - skipping run, checking out outputs
+Updating lock file 'dvc.lock'
+
+Stage 'evaluate@naive_bayes' didn't change, skipping
+
+Ran experiment(s): tracked-metrics-test
+Experiment results have been applied to your workspace.

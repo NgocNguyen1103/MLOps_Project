@@ -4,6 +4,15 @@ data/processed/*
 !data/processed/.gitkeep
 artifacts/*
 !artifacts/.gitkeep
+# Small uncached metrics must be versioned for DVC experiment comparisons.
+!artifacts/evaluation/
+artifacts/evaluation/*
+!artifacts/evaluation/*/
+artifacts/evaluation/*/*
+!artifacts/evaluation/*/metrics.json
+!artifacts/lstm/
+artifacts/lstm/*
+!artifacts/lstm/metrics.json
 models/*
 !models/.gitkeep
 mlruns/

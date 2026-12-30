@@ -1,82 +1,95 @@
-# Reproducible BBC document classification
+# BBC news classification
 
-A Hydra + DVC + MLflow pipeline for classifying BBC articles as `business`,
-`entertainment`, `politics`, `sport`, or `tech`.  Logistic Regression and
-Multinomial Naive Bayes and a bidirectional LSTM are trained by the pipeline.
-The LSTM implementation adapts `Main_DL.py` and uses a validation split from
-the training set; its tokenizer is fitted on that split only.
+This project classifies BBC articles into five topics using TF-IDF with Logistic
+Regression and Naive Bayes, and a bidirectional LSTM. Hydra manages settings,
+DVC tracks data and pipeline outputs, and MLflow records experiments.
 
-## Clean-machine rebuild
+## Rebuild the project
+
+You need Git, Python 3.10 and the separately supplied DVC remote folder. Unzip
+the remote folder outside the repository.
+
+### 1. Clone and install
 
 ```bash
-git clone <repository-url> && cd <repository>
-# Use Python 3.10–3.12 (the pinned scientific wheels do not support Python 3.14).
-python3.10 -m venv .venv && source .venv/bin/activate
+git clone <repository-url>
+cd <repository-directory>
+python3.10 -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
-# Optional server (otherwise MLflow writes locally to ./mlruns):
-mlflow server --backend-store-uri sqlite:///mlflow.db --default-artifact-root ./mlartifacts --host 127.0.0.1 --port 5000
-# in another shell if using it: export MLFLOW_TRACKING_URI=http://127.0.0.1:5000
-# Configure the unpacked remote before pulling (path is local, not versioned):
-dvc remote add --local -d local /absolute/path/to/unpacked-dvc-remote
-dvc pull
+```
+
+### 2. Choose MLflow tracking
+
+Use local tracking files (no server needed):
+
+```bash
+unset MLFLOW_TRACKING_URI
+```
+
+Alternatively, start a server in a separate terminal and set the tracking URI
+in your project terminal:
+
+```bash
+mlflow server --backend-store-uri sqlite:///mlflow.db --default-artifact-root "$PWD/mlartifacts" --host 127.0.0.1 --port 5000
+# In the project terminal:
+export MLFLOW_TRACKING_URI=http://127.0.0.1:5000
+```
+
+### 3. Restore the data
+
+Configure the unzipped DVC remote using its actual absolute path:
+
+```bash
+dvc remote add --local -d local /absolute/path/to/dvc-remote
+dvc pull --all-commits
+```
+
+The `--all-commits` option was needed in our clean-copy test to restore the raw
+CSV as well as both tagged data versions.
+
+### 4. Rebuild the models
+
+```bash
 dvc repro
+```
+
+DVC can reuse unchanged cached outputs. To execute every stage and record new
+MLflow runs, use `dvc repro --force`.
+
+## View results
+
+```bash
 dvc metrics show
 dvc dag
+mlflow ui --backend-store-uri ./mlruns
 ```
 
-The raw CSV is deliberately not committed. Obtain it through the configured
-DVC remote (`dvc pull`); its expected path is `data/raw/bbc-text.csv` and its
-columns are `category,text`. The initial source used here is the public
-[codehax41 BBC Text Classification CSV](https://github.com/codehax41/BBC-Text-Classification),
-which contains 2,225 articles. Configure the local remote after cloning (this
-is intentionally not versioned):
+Open <http://127.0.0.1:5000> and select `bbc-document-classification`.
+MLflow uses local files by default; no server is required for training. To use
+a separate tracking server, set `MLFLOW_TRACKING_URI` before running the pipeline.
+
+## Change a configuration
+
+Settings are in `conf/`. For example:
 
 ```bash
-dvc remote add --local -d local /absolute/path/outside/repository/bbc-dvc-remote
-dvc push
-```
-
-To create the initial pointer, place the CSV at that path, then run
-`dvc add data/raw/bbc-text.csv`, commit `data/raw/bbc-text.csv.dvc`, and
-`dvc push`.  Never commit the CSV itself. Data versions are Git tags such as
-`data-v1` and `data-v2`; restore one with `git checkout data-v1 && dvc checkout`.
-After removing local data, `dvc pull` restores it from the remote.
-
-## Pipeline and configuration
-
-`validate → prepare → features → train → evaluate` is declared in `dvc.yaml`.
-Each stage lists the Python implementation and the Hydra YAML it consumes as
-DVC dependencies. Therefore changing `conf/model/logreg.yaml` invalidates only
-the LogReg train/evaluate branch, while a TF-IDF change invalidates features
-and downstream stages. Each script writes the resolved Hydra configuration
-beside its outputs.
-
-Run a single model outside DVC with:
-
-```bash
-python src/train.py model=logreg model.C=2
 python src/train.py --multirun model=logreg model.C=0.5,1,2
+python src/train.py --multirun model=naive_bayes model.alpha=0.1,0.5,1
+python src/train_lstm.py model=lstm model.units=64
 ```
 
-For tracked DVC experiments use, for example,
-`dvc exp run -S model.logreg.C=2` after exposing the desired parameter in the
-selected config, then compare with `dvc exp show`.
+Direct training commands overwrite the corresponding local model outputs. Run
+`dvc repro` afterward to restore the pipeline's configured outputs.
 
-Every training run records model settings, accuracy, macro-F1, model artifact,
-Git commit and DVC data hash in MLflow. Use these `git_commit` and `data_hash`
-tags in the MLflow UI to trace a run back to code/data. If an MLflow server is
-unavailable, leave `MLFLOW_TRACKING_URI` unset and local `mlruns` is used.
+## Data versions
 
-## Validation and outputs
+The dataset is not stored in Git. Its DVC pointer is
+`data/raw/bbc-text.csv.dvc`. The original data is tagged `data-v1`; the
+version with duplicate texts removed is tagged `data-v2`. To inspect an older
+version, first save your work, then run `git checkout data-v1` followed by
+`dvc checkout`. Return to the main working branch with `git switch master` and
+run `dvc checkout` again.
 
-The validation gate rejects missing/empty text and labels outside the five
-allowed classes, saving `artifacts/validation_report.json`. Evaluation produces
-metrics, a classification report, confusion matrix, and a top-weighted terms
-plot (a reproducible, legible alternative to a word cloud).
-
-## Suggested Git evidence
-
-Use small commits, a feature branch merged by PR, and tags: `data-v1` for the
-original pointer, `data-v2` for cleaned/deduplicated data, `baseline`, and
-`final`. Commit `dvc.yaml`, `dvc.lock`, configuration, code, and `.dvc` pointer
-files; do not commit data, models, caches, or MLflow artifacts.
+The LSTM adapts `Main_DL.py`; its tokenizer is fitted on training data only.
+BERT is not included in the pipeline or the DVC remote.

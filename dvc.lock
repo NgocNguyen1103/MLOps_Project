@@ -5,8 +5,8 @@ stages:
     deps:
     - path: conf/config.yaml
       hash: md5
-      md5: ade8a762b06c8705f277c743c6481f32
-      size: 524
+      md5: 61fb2aeeff01a8c563dd64b01b0095be
+      size: 552
     - path: data/raw/bbc-text.csv
       hash: md5
       md5: ebef0b9ab8d41ef44a02487cb5d82418
@@ -33,8 +33,8 @@ stages:
       size: 52
     - path: conf/config.yaml
       hash: md5
-      md5: ade8a762b06c8705f277c743c6481f32
-      size: 524
+      md5: 61fb2aeeff01a8c563dd64b01b0095be
+      size: 552
     - path: data/raw/bbc-text.csv
       hash: md5
       md5: ebef0b9ab8d41ef44a02487cb5d82418
@@ -45,8 +45,8 @@ stages:
       size: 1681
     - path: src/prepare.py
       hash: md5
-      md5: 3d2e0fbd0f126879079bee6aeb83da39
-      size: 1368
+      md5: 42486f0178cd5da1df91c560df55c183
+      size: 1571
     outs:
     - path: data/processed/prepare_stats.json
       hash: md5
@@ -65,8 +65,8 @@ stages:
     deps:
     - path: conf/config.yaml
       hash: md5
-      md5: ade8a762b06c8705f277c743c6481f32
-      size: 524
+      md5: 61fb2aeeff01a8c563dd64b01b0095be
+      size: 552
     - path: data/processed/test.csv
       hash: md5
       md5: dcd3b06ee88f0b6e6d2a4c5daa17fb8f
@@ -86,21 +86,21 @@ stages:
     outs:
     - path: artifacts/features
       hash: md5
-      md5: d5a0645708cd384d7a4397505d82fb1a.dir
-      size: 5645279
+      md5: 692e9184bfc382f0d4a4664b22c70853.dir
+      size: 5645307
       nfiles: 7
   train@logreg:
     cmd: python src/train.py model=logreg
     deps:
     - path: artifacts/features
       hash: md5
-      md5: d5a0645708cd384d7a4397505d82fb1a.dir
-      size: 5645279
+      md5: 692e9184bfc382f0d4a4664b22c70853.dir
+      size: 5645307
       nfiles: 7
     - path: conf/config.yaml
       hash: md5
-      md5: ade8a762b06c8705f277c743c6481f32
-      size: 524
+      md5: 61fb2aeeff01a8c563dd64b01b0095be
+      size: 552
     - path: conf/model/logreg.yaml
       hash: md5
       md5: 9c52094d1fc7febea97f8f3689f2c6d7
@@ -120,8 +120,8 @@ stages:
     outs:
     - path: artifacts/train/logreg
       hash: md5
-      md5: eae9a8385d487c4b4ffaa3e32892b98f.dir
-      size: 7910
+      md5: c5844fdc8c032c43477e524c61d42546.dir
+      size: 7938
       nfiles: 3
     - path: models/logreg
       hash: md5
@@ -133,13 +133,13 @@ stages:
     deps:
     - path: artifacts/features
       hash: md5
-      md5: d5a0645708cd384d7a4397505d82fb1a.dir
-      size: 5645279
+      md5: 692e9184bfc382f0d4a4664b22c70853.dir
+      size: 5645307
       nfiles: 7
     - path: conf/config.yaml
       hash: md5
-      md5: ade8a762b06c8705f277c743c6481f32
-      size: 524
+      md5: 61fb2aeeff01a8c563dd64b01b0095be
+      size: 552
     - path: conf/model/naive_bayes.yaml
       hash: md5
       md5: ddd80c64d67776857ce75c29981b9ea9
@@ -159,8 +159,8 @@ stages:
     outs:
     - path: artifacts/train/naive_bayes
       hash: md5
-      md5: b368025c20d4d92e6a8036edd855af49.dir
-      size: 7875
+      md5: 42d4cbc6486c720e36f54bf5857a0a11.dir
+      size: 7903
       nfiles: 3
     - path: models/naive_bayes
       hash: md5
@@ -180,8 +180,8 @@ stages:
       size: 7283
     - path: conf/config.yaml
       hash: md5
-      md5: ade8a762b06c8705f277c743c6481f32
-      size: 524
+      md5: 61fb2aeeff01a8c563dd64b01b0095be
+      size: 552
     - path: conf/model/logreg.yaml
       hash: md5
       md5: 9c52094d1fc7febea97f8f3689f2c6d7
@@ -225,8 +225,8 @@ stages:
       size: 7265
     - path: conf/config.yaml
       hash: md5
-      md5: ade8a762b06c8705f277c743c6481f32
-      size: 524
+      md5: 61fb2aeeff01a8c563dd64b01b0095be
+      size: 552
     - path: conf/model/naive_bayes.yaml
       hash: md5
       md5: ddd80c64d67776857ce75c29981b9ea9
@@ -262,8 +262,8 @@ stages:
     deps:
     - path: conf/config.yaml
       hash: md5
-      md5: ade8a762b06c8705f277c743c6481f32
-      size: 524
+      md5: 61fb2aeeff01a8c563dd64b01b0095be
+      size: 552
     - path: conf/model/lstm.yaml
       hash: md5
       md5: 3fb76952a7e10b2c63ce914033b9b36d
@@ -303,10 +303,10 @@ stages:
       size: 7370
     - path: artifacts/lstm/train_config.yaml
       hash: md5
-      md5: 41fae613c72165816c44ac53601a6ebf
-      size: 671
+      md5: abc025efaae8ee5395c85878291f0c21
+      size: 699
     - path: models/lstm
       hash: md5
-      md5: d6b56f33ccb4fc7589a19eac47046800.dir
+      md5: 6325579e40643971df7f42e4e884a311.dir
       size: 14752823
       nfiles: 3

@@ -15,6 +15,9 @@ def main(cfg: DictConfig) -> None:
     if cfg.preprocessing.lowercase: frame["text"] = frame.text.str.lower()
     frame = frame[frame.text.str.len() >= cfg.preprocessing.min_text_length]
     if cfg.preprocessing.remove_duplicates: frame = frame.drop_duplicates(subset="text")
+    # Keep deduplication and the split stable when comparing punctuation choices.
+    if cfg.preprocessing.remove_punctuation:
+        frame["text"] = frame.text.str.replace(r"[^\w\s]", " ", regex=True)
     train, test = train_test_split(frame, test_size=cfg.split.test_size, random_state=cfg.project.seed,
                                    stratify=frame.category if cfg.split.stratify else None)
     train.to_csv(out / "train.csv", index=False); test.to_csv(out / "test.csv", index=False)

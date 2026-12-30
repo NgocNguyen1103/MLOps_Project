@@ -1,4 +1,4 @@
 name: naive_bayes
 kind: multinomial_nb
-alpha: 2.0
+alpha: 0.1
 fit_prior: true

@@ -1,7 +1,5 @@
 # Data and generated outputs
-data/raw/*
-!data/raw/.gitkeep
-!data/raw/*.dvc
+data/raw/bbc-text.csv
 data/processed/*
 !data/processed/.gitkeep
 artifacts/*

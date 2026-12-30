@@ -42,11 +42,11 @@ Configure the unzipped DVC remote using its actual absolute path:
 
 ```bash
 dvc remote add --local -d local /absolute/path/to/dvc-remote
-dvc pull --all-commits
+dvc pull
 ```
 
-The `--all-commits` option was needed in our clean-copy test to restore the raw
-CSV as well as both tagged data versions.
+To download the cache for both tagged data versions as well, use
+`dvc fetch --all-commits`.
 
 ### 4. Rebuild the models
 
@@ -86,10 +86,20 @@ Direct training commands overwrite the corresponding local model outputs. Run
 
 The dataset is not stored in Git. Its DVC pointer is
 `data/raw/bbc-text.csv.dvc`. The original data is tagged `data-v1`; the
-version with duplicate texts removed is tagged `data-v2`. To inspect an older
-version, first save your work, then run `git checkout data-v1` followed by
-`dvc checkout`. Return to the main working branch with `git switch master` and
-run `dvc checkout` again.
+version with duplicate texts removed is tagged `data-v2`. To inspect version 1,
+first save your work and run:
+
+```bash
+git checkout data-v1
+# The original tag used an older ignore rule that prevents DVC checkout.
+git show master:.gitignore > .gitignore
+dvc pull data/raw/bbc-text.csv.dvc
+dvc checkout data/raw/bbc-text.csv.dvc
+```
+
+To return to the latest version, run `git switch master` followed by
+`dvc checkout data/raw/bbc-text.csv.dvc`. The Git checkout commands change
+your working tree; do not run them with unsaved work.
 
 The LSTM adapts `Main_DL.py`; its tokenizer is fitted on training data only.
 BERT is not included in the pipeline or the DVC remote.

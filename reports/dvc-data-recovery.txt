@@ -1,0 +1,37 @@
+$ dvc pull
+A       models/lstm/
+A       models/naive_bayes/
+A       models/logreg/
+A       artifacts/validation_report.json
+A       artifacts/features/
+A       data/processed/prepare_stats.json
+A       data/processed/test.csv
+A       data/processed/train.csv
+A       data/raw/bbc-text.csv
+A       artifacts/lstm/train_config.yaml
+A       artifacts/lstm/wordcloud.png
+A       artifacts/lstm/confusion_matrix.png
+A       artifacts/lstm/predictions.csv
+A       artifacts/train/naive_bayes/
+A       artifacts/train/logreg/
+A       artifacts/evaluation/logreg/confusion_matrix.png
+A       artifacts/evaluation/logreg/top_terms.png
+A       artifacts/evaluation/naive_bayes/top_terms.png
+A       artifacts/evaluation/naive_bayes/confusion_matrix.png
+19 files added and 37 files fetched
+data-v2 rows: 2126
+$ git checkout data-v1
+$ dvc pull data/raw/bbc-text.csv.dvc
+M       data/raw/bbc-text.csv
+1 file modified and 1 file fetched
+$ dvc checkout data/raw/bbc-text.csv.dvc
+data-v1 rows: 2225
+$ rm local CSV and its isolated DVC cache entry
+$ dvc pull data/raw/bbc-text.csv.dvc
+A       data/raw/bbc-text.csv
+1 file added and 1 file fetched
+recovered data-v1 rows: 2225
+$ git switch master
+$ dvc checkout data/raw/bbc-text.csv.dvc
+M       data/raw/bbc-text.csv
+restored data-v2 rows: 2126

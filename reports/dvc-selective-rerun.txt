@@ -1,0 +1,24 @@
+Stage 'validate' didn't change, skipping
+Stage 'prepare' didn't change, skipping
+Stage 'features' didn't change, skipping
+Running stage 'train@logreg':
+> python src/train.py model=logreg
+{'accuracy': 0.9765258215962441, 'macro_f1': 0.9754145759444967}
+Updating lock file 'dvc.lock'
+
+Stage 'train@naive_bayes' didn't change, skipping
+Stage 'train_lstm' didn't change, skipping
+Running stage 'evaluate@logreg':
+> python src/evaluate.py model=logreg
+Updating lock file 'dvc.lock'
+
+Stage 'evaluate@naive_bayes' didn't change, skipping
+
+To track the changes with git, run:
+
+	git add dvc.lock
+
+To enable auto staging, run:
+
+	dvc config core.autostage true
+Use `dvc push` to send your updates to remote storage.

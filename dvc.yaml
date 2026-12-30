@@ -49,6 +49,26 @@ stages:
         - models/${item}
         - artifacts/train/${item}
 
+  train_lstm:
+    cmd: python src/train_lstm.py model=lstm
+    deps:
+      - src/train_lstm.py
+      - src/common.py
+      - conf/config.yaml
+      - conf/model/lstm.yaml
+      - data/processed/train.csv
+      - data/processed/test.csv
+      - data/raw/bbc-text.csv
+    outs:
+      - models/lstm
+      - artifacts/lstm/predictions.csv
+      - artifacts/lstm/train_config.yaml
+    metrics:
+      - artifacts/lstm/metrics.json:
+          cache: false
+    plots:
+      - artifacts/lstm/confusion_matrix.png
+
   evaluate:
     foreach: [logreg, naive_bayes]
     do:

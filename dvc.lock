@@ -257,3 +257,56 @@ stages:
       hash: md5
       md5: 055678caf34479092e42d1d2e1cfd6bf
       size: 26205
+  train_lstm:
+    cmd: python src/train_lstm.py model=lstm
+    deps:
+    - path: conf/config.yaml
+      hash: md5
+      md5: ade8a762b06c8705f277c743c6481f32
+      size: 524
+    - path: conf/model/lstm.yaml
+      hash: md5
+      md5: 3fb76952a7e10b2c63ce914033b9b36d
+      size: 181
+    - path: data/processed/test.csv
+      hash: md5
+      md5: dcd3b06ee88f0b6e6d2a4c5daa17fb8f
+      size: 933183
+    - path: data/processed/train.csv
+      hash: md5
+      md5: 074f7c52e6863e8052e0d7ac6f0a9354
+      size: 3899024
+    - path: data/raw/bbc-text.csv
+      hash: md5
+      md5: ebef0b9ab8d41ef44a02487cb5d82418
+      size: 4832193
+    - path: src/common.py
+      hash: md5
+      md5: 338f87b091b7f7de78da3f3397fa3c06
+      size: 1681
+    - path: src/train_lstm.py
+      hash: md5
+      md5: 8f09f53bf3b724183724746a968c7f3a
+      size: 4803
+    outs:
+    - path: artifacts/lstm/confusion_matrix.png
+      hash: md5
+      md5: 28a2a150e5bd7d09b4b428e091cfaa66
+      size: 46054
+    - path: artifacts/lstm/metrics.json
+      hash: md5
+      md5: 41cebbd98910f9d4447408dd151286ee
+      size: 71
+    - path: artifacts/lstm/predictions.csv
+      hash: md5
+      md5: a69635a2c838774fff04c3c313ebe8f1
+      size: 7370
+    - path: artifacts/lstm/train_config.yaml
+      hash: md5
+      md5: 41fae613c72165816c44ac53601a6ebf
+      size: 671
+    - path: models/lstm
+      hash: md5
+      md5: 05ab43952e031402115fe4aa7b72e201.dir
+      size: 14752823
+      nfiles: 3

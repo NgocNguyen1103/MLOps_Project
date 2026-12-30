@@ -2,9 +2,9 @@
 
 A Hydra + DVC + MLflow pipeline for classifying BBC articles as `business`,
 `entertainment`, `politics`, `sport`, or `tech`.  Logistic Regression and
-Multinomial Naive Bayes are the reproducible, inexpensive pipeline models.
-The LSTM configuration is retained as an optional expensive experiment and is
-intentionally not part of the default DVC `foreach` stages.
+Multinomial Naive Bayes and a bidirectional LSTM are trained by the pipeline.
+The LSTM implementation adapts `Main_DL.py` and uses a validation split from
+the training set; its tokenizer is fitted on that split only.
 
 ## Clean-machine rebuild
 
@@ -16,6 +16,8 @@ pip install -r requirements.txt
 # Optional server (otherwise MLflow writes locally to ./mlruns):
 mlflow server --backend-store-uri sqlite:///mlflow.db --default-artifact-root ./mlartifacts --host 127.0.0.1 --port 5000
 # in another shell if using it: export MLFLOW_TRACKING_URI=http://127.0.0.1:5000
+# Configure the unpacked remote before pulling (path is local, not versioned):
+dvc remote add --local -d local /absolute/path/to/unpacked-dvc-remote
 dvc pull
 dvc repro
 dvc metrics show
@@ -30,7 +32,7 @@ which contains 2,225 articles. Configure the local remote after cloning (this
 is intentionally not versioned):
 
 ```bash
-dvc remote add -d local /absolute/path/outside/repository/bbc-dvc-remote
+dvc remote add --local -d local /absolute/path/outside/repository/bbc-dvc-remote
 dvc push
 ```
 

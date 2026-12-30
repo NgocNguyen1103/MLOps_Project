@@ -15,7 +15,7 @@ from omegaconf import DictConfig, OmegaConf
 from sklearn.metrics import accuracy_score, f1_score, confusion_matrix
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import LabelEncoder
-from common import data_hash, ensure_dirs, git_commit, save_resolved_config, write_json
+from common import configure_mlflow, data_hash, ensure_dirs, git_commit, save_resolved_config, write_json
 
 @hydra.main(version_base='1.3', config_path='../conf', config_name='config')
 def main(cfg: DictConfig) -> None:
@@ -44,7 +44,7 @@ def main(cfg: DictConfig) -> None:
     model.compile(optimizer=tf.keras.optimizers.Adam(learning_rate=cfg.model.learning_rate), loss='sparse_categorical_crossentropy', metrics=['accuracy'])
     model_dir = Path(cfg.paths.models_dir) / 'lstm'; out = Path(cfg.paths.artifacts_dir) / 'lstm'
     ensure_dirs(model_dir, out)
-    mlflow.set_tracking_uri(str(cfg.mlflow.tracking_uri)); mlflow.set_experiment(str(cfg.mlflow.experiment_name))
+    configure_mlflow(cfg)
     with mlflow.start_run(run_name='lstm'):
         mlflow.set_tags({'git_commit': git_commit(), 'data_hash': data_hash(cfg.paths.raw_data), 'model': 'lstm'})
         mlflow.log_params({f'model.{k}': str(v) for k, v in OmegaConf.to_container(cfg.model, resolve=True).items()})

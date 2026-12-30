@@ -8,7 +8,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.naive_bayes import MultinomialNB
 from sklearn.metrics import accuracy_score, f1_score
 from omegaconf import DictConfig, OmegaConf
-from common import data_hash, ensure_dirs, git_commit, save_resolved_config, write_json
+from common import configure_mlflow, data_hash, ensure_dirs, git_commit, save_resolved_config, write_json
 
 @hydra.main(version_base="1.3", config_path="../conf", config_name="config")
 def main(cfg: DictConfig) -> None:
@@ -22,8 +22,7 @@ def main(cfg: DictConfig) -> None:
         estimator = LogisticRegression(C=cfg.model.C, max_iter=cfg.model.max_iter, class_weight=cfg.model.class_weight,
                                        random_state=cfg.project.seed)
     else: estimator = MultinomialNB(alpha=cfg.model.alpha, fit_prior=cfg.model.fit_prior)
-    mlflow.set_tracking_uri(str(cfg.mlflow.tracking_uri))
-    mlflow.set_experiment(str(cfg.mlflow.experiment_name))
+    configure_mlflow(cfg)
     with mlflow.start_run(run_name=cfg.model.name):
         mlflow.set_tags({"git_commit": git_commit(), "data_hash": data_hash(cfg.paths.raw_data), "model": cfg.model.name})
         mlflow.log_params({f"model.{k}": str(v) for k, v in OmegaConf.to_container(cfg.model, resolve=True).items()})

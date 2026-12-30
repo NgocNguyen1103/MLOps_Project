@@ -26,3 +26,5 @@ tfidf:
 mlflow:
   experiment_name: bbc-document-classification
   tracking_uri: ${oc.env:MLFLOW_TRACKING_URI,mlruns}
+  fallback_uri: mlruns
+  health_timeout_seconds: 2

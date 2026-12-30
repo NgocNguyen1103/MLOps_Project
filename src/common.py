@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import json
 import subprocess
+from urllib.parse import urlsplit
 from pathlib import Path
 from typing import Any
 
@@ -19,6 +20,25 @@ def ensure_dirs(*paths: str | Path) -> None:
 def save_resolved_config(cfg: Any, directory: str | Path, name: str) -> None:
     ensure_dirs(directory)
     Path(directory, name).write_text(OmegaConf.to_yaml(cfg, resolve=True), encoding="utf-8")
+
+
+def configure_mlflow(cfg: Any) -> str:
+    """Use local tracking if a configured HTTP tracking server is unreachable."""
+    import mlflow
+    import requests
+
+    uri = str(cfg.mlflow.tracking_uri)
+    if urlsplit(uri).scheme in {"http", "https"}:
+        try:
+            response = requests.get(f"{uri.rstrip('/')}/health", timeout=float(cfg.mlflow.health_timeout_seconds))
+            if response.status_code >= 500:
+                raise requests.ConnectionError(f"health endpoint returned {response.status_code}")
+        except (requests.ConnectionError, requests.Timeout) as exc:
+            uri = str(cfg.mlflow.fallback_uri)
+            print(f"MLflow server unavailable ({exc}); using local tracking: {uri}")
+    mlflow.set_tracking_uri(uri)
+    mlflow.set_experiment(str(cfg.mlflow.experiment_name))
+    return uri
 
 
 def git_commit() -> str:

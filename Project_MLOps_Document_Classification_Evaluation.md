@@ -12,7 +12,7 @@ Picture the situation: a colleague has left the team, and you inherit scripts th
 - **Hydra** for the configuration of every run
 - **DVC** for the data, and **DVC pipelines** for the sequence of steps
 - **MLflow** for the experiments and the models
-- **Pandera** for data validation (optional)
+- **Pandera** for data validation (optional)oke
 
 ## What we provide
 

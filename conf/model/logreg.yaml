@@ -1,5 +1,5 @@
 name: logreg
 kind: logistic_regression
-C: 2.0
+C: 1.5
 max_iter: 2000
-class_weight: null
+class_weight:

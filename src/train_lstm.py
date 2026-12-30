@@ -52,7 +52,9 @@ def main(cfg: DictConfig) -> None:
         options = tf.data.Options(); options.threading.private_threadpool_size = cfg.model.threads
         train_ds = tf.data.Dataset.from_tensor_slices((x_fit, y_fit)).shuffle(len(x_fit), seed=cfg.project.seed).batch(cfg.model.batch_size).with_options(options)
         val_ds = tf.data.Dataset.from_tensor_slices((x_val, y_val)).batch(cfg.model.batch_size).with_options(options)
-        model.fit(train_ds, validation_data=val_ds, epochs=cfg.model.epochs, verbose=2)
+        history = model.fit(train_ds, validation_data=val_ds, epochs=cfg.model.epochs, verbose=2)
+        mlflow.log_metrics({'validation_accuracy': float(history.history['val_accuracy'][-1]),
+                            'validation_loss': float(history.history['val_loss'][-1])})
         test_ds = tf.data.Dataset.from_tensor_slices(x_test).batch(cfg.model.batch_size).with_options(options)
         predictions = model.predict(test_ds, verbose=0).argmax(axis=1)
         metrics = {'accuracy': float(accuracy_score(y_test, predictions)), 'macro_f1': float(f1_score(y_test, predictions, average='macro'))}

@@ -1,0 +1,103 @@
+Setting 'local' as a default remote.
+A       artifacts/features/
+A       artifacts/validation_report.json
+A       models/naive_bayes/
+A       models/lstm/
+A       models/logreg/
+A       data/raw/bbc-text.csv
+A       data/processed/test.csv
+A       data/processed/train.csv
+A       data/processed/prepare_stats.json
+A       artifacts/lstm/train_config.yaml
+A       artifacts/lstm/wordcloud.png
+A       artifacts/lstm/confusion_matrix.png
+A       artifacts/lstm/predictions.csv
+A       artifacts/train/logreg/
+A       artifacts/train/naive_bayes/
+A       artifacts/evaluation/logreg/top_terms.png
+A       artifacts/evaluation/logreg/confusion_matrix.png
+A       artifacts/evaluation/naive_bayes/confusion_matrix.png
+A       artifacts/evaluation/naive_bayes/top_terms.png
+19 files added and 37 files fetched
+'data/raw/bbc-text.csv.dvc' didn't change, skipping
+Stage 'validate' didn't change, skipping
+Stage 'prepare' didn't change, skipping
+Stage 'features' didn't change, skipping
+Stage 'train@logreg' didn't change, skipping
+Stage 'train@naive_bayes' didn't change, skipping
+Running stage 'train_lstm':
+> python src/train_lstm.py model=lstm
+2026/12/30 11:04:11 INFO mlflow.tracking.fluent: Experiment with name 'bbc-document-classification' does not exist. Creating a new experiment.
+Epoch 1/3
+46/46 - 6s - 122ms/step - accuracy: 0.2374 - loss: 1.6020 - val_accuracy: 0.2549 - val_loss: 1.5876
+Epoch 2/3
+46/46 - 2s - 50ms/step - accuracy: 0.3633 - loss: 1.4908 - val_accuracy: 0.5882 - val_loss: 1.1527
+Epoch 3/3
+46/46 - 2s - 52ms/step - accuracy: 0.6284 - loss: 0.8542 - val_accuracy: 0.6902 - val_loss: 0.8520
+{"accuracy": 0.7206572769953051, "macro_f1": 0.6900678169930222}
+Updating lock file 'dvc.lock'
+
+Stage 'evaluate@logreg' is cached - skipping run, checking out outputs
+
+Stage 'evaluate@naive_bayes' is cached - skipping run, checking out outputs
+
+To track the changes with git, run:
+
+	git add dvc.lock
+
+To enable auto staging, run:
+
+	dvc config core.autostage true
+Use `dvc push` to send your updates to remote storage.
+=== Force rebuild all stages ===
+Verifying data sources in stage: 'data/raw/bbc-text.csv.dvc'
+
+Running stage 'validate':
+> python src/validate.py
+Validation passed: 2126 rows
+
+Running stage 'prepare':
+> python src/prepare.py
+
+Running stage 'features':
+> python src/features.py
+
+Running stage 'train@logreg':
+> python src/train.py model=logreg
+{'accuracy': 0.9812206572769953, 'macro_f1': 0.9805579172743352}
+
+Running stage 'train@naive_bayes':
+> python src/train.py model=naive_bayes
+{'accuracy': 0.9741784037558685, 'macro_f1': 0.973004710841133}
+
+Running stage 'train_lstm':
+> python src/train_lstm.py model=lstm
+Epoch 1/3
+46/46 - 3s - 70ms/step - accuracy: 0.2374 - loss: 1.6020 - val_accuracy: 0.2549 - val_loss: 1.5876
+Epoch 2/3
+46/46 - 1s - 31ms/step - accuracy: 0.3633 - loss: 1.4908 - val_accuracy: 0.5882 - val_loss: 1.1527
+Epoch 3/3
+46/46 - 2s - 33ms/step - accuracy: 0.6284 - loss: 0.8542 - val_accuracy: 0.6902 - val_loss: 0.8520
+{"accuracy": 0.7206572769953051, "macro_f1": 0.6900678169930222}
+Updating lock file 'dvc.lock'
+
+Running stage 'evaluate@logreg':
+> python src/evaluate.py model=logreg
+
+Running stage 'evaluate@naive_bayes':
+> python src/evaluate.py model=naive_bayes
+
+To track the changes with git, run:
+
+	git add dvc.lock data/raw/bbc-text.csv.dvc
+
+To enable auto staging, run:
+
+	dvc config core.autostage true
+Use `dvc push` to send your updates to remote storage.
+Path                                           accuracy    macro_f1
+artifacts/lstm/metrics.json                    0.72066     0.69007
+artifacts/evaluation/logreg/metrics.json       0.98122     0.98056
+artifacts/evaluation/naive_bayes/metrics.json  0.97418     0.973
+...                                                                      [100%]
+3 passed, 16 warnings in 1.75s

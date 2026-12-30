@@ -10,8 +10,8 @@ after deduplication, before the split; this preserves split membership.
 | Logistic Regression (C=2) | removed | 0.981221 | 0.980558 |
 | Naive Bayes (alpha=0.1) | retained | 0.974178 | 0.973005 |
 | Naive Bayes (alpha=0.1) | removed | 0.974178 | 0.973005 |
-| Bidirectional LSTM (64 units, 3 epochs) | retained | 0.720657 | 0.690068 |
-| Bidirectional LSTM (64 units, 3 epochs) | removed | 0.683099 | 0.635349 |
+| Bidirectional LSTM (64 units, dropout 0.5, 3 epochs) | retained | 0.720657 | 0.690068 |
+| Bidirectional LSTM (64 units, dropout 0.5, 3 epochs) | removed | 0.683099 | 0.635349 |
 
 The classical TF-IDF tokenizer already treats punctuation as a separator,
 which explains why its results did not change here. The LSTM's tokenizer is
